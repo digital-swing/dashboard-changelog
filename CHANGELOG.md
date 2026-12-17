@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.4](https://github.com/digital-swing/dashboard-changelog/compare/v0.2.3...v0.2.4) (2026-12-17)
+
+
+### Fixes
+
+* Handle translation errors gracefully in dashboard widget ([dc15af0](https://github.com/digital-swing/dashboard-changelog/commit/dc15af0e9c222aa62146c9a4b79521c65ee0bc02))
+* **widget:** Cache translations and back off after a Google Translate failure ([#12](https://github.com/digital-swing/dashboard-changelog/issues/12)) ([ec78ac2](https://github.com/digital-swing/dashboard-changelog/commit/ec78ac27651c6c9cff7d02a6a30c5292058cd352)), closes [#11](https://github.com/digital-swing/dashboard-changelog/issues/11)
+
 ## [0.2.3](https://github.com/digital-swing/dashboard-changelog/compare/v0.2.2...v0.2.3) (2026-03-04)
 
 
