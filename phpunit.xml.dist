@@ -10,6 +10,7 @@
 	<testsuites>
 		<testsuite name="Dashboard Changelog">
 			<directory prefix="class-" suffix=".php">./tests/</directory>
+			<directory suffix="Test.php">./tests/</directory>
 		</testsuite>
 	</testsuites>
 	<php>
