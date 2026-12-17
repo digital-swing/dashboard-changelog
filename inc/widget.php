@@ -106,21 +106,12 @@ function render_dashboard_widget() {
 			$body_content = isset( $body_lines[1] ) ? ltrim( $body_lines[1] ) : '';
 			// If we have Parsedown, use it. Otherwise just use wpautop for basic parsing.
 			$description = parsedown_enabled() ? $parsedown->text( $body_content ) : wpautop( $body_content );
-			$tr = new GoogleTranslate();
-			$tr->setSource('en');
-			$tr->setTarget(get_locale());
-			# Do not translate if description exceeds google translate 5000 characters limit
-			try {
-				$translated_desc = strlen($description) > 5000 ? $description : $tr->translate($description);
-			} catch (\Exception $e) {
-				$translated_desc = $description;
-			}
-
+			$description = str_replace( 'roots/wordpress', 'wordpress', $description );
+			$description = str_replace( 'wpackagist-plugin/', '', $description );
+			// Google Translate rejects texts over 5000 characters.
+			$translated_desc = strlen( $description ) > 5000 ? $description : translate_description( $description, get_locale() );
 
 			$link = $update->html_url;
-
-			$description = str_replace("roots/wordpress", "wordpress", $description);
-			$description = str_replace("wpackagist-plugin/", "", $description);
 			$body .= '<h3 class="entry-header">' . wp_kses( $version_html, [ 'strong' => [], 'em' => [], 'code' => [] ] ) . '</h3>';
 			$body .= '<div class="entry">';
 			$body .= $translated_desc;
@@ -134,4 +125,51 @@ function render_dashboard_widget() {
 	$body .= '</div>';
 
 	echo wp_kses_post( $body );
+}
+
+/**
+ * Translate a release description into the site language.
+ *
+ * @param string        $html      The rendered description.
+ * @param string        $locale    The WordPress locale, e.g. fr_FR.
+ * @param callable|null $translate fn( string $text, string $target ): string.
+ * @return string The translation, or the original text when translation fails.
+ */
+function translate_description( string $html, string $locale, ?callable $translate = null ) : string {
+	$translate = $translate ?? __NAMESPACE__ . '\\google_translate';
+	$target = strtok( $locale, '_' );
+	if ( $target === 'en' ) {
+		return $html;
+	}
+
+	$key    = 'dc_tr_' . md5( $target . '|' . $html );
+	$cached = get_transient( $key );
+	if ( is_string( $cached ) ) {
+		return $cached;
+	}
+
+	try {
+		$translated = $translate( $html, $target );
+	} catch ( \Throwable $e ) {
+		// Retry later rather than on every dashboard load.
+		set_transient( $key, $html, 15 * MINUTE_IN_SECONDS );
+		return $html;
+	}
+
+	set_transient( $key, $translated, MONTH_IN_SECONDS );
+	return $translated;
+}
+
+/**
+ * Translate a text from English with Google Translate.
+ *
+ * @param string $text   The text to translate.
+ * @param string $target The target language code, e.g. fr.
+ * @return string The translated text.
+ */
+function google_translate( string $text, string $target ) : string {
+	static $translator = null;
+	$translator = $translator ?? new GoogleTranslate( $target, 'en' );
+	$translator->setTarget( $target );
+	return (string) $translator->translate( $text );
 }

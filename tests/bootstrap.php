@@ -22,9 +22,10 @@ require_once ABSPATH . WPINC . '/functions.php';
 require_once ABSPATH . WPINC . '/load.php';
 require_once ABSPATH . WPINC . '/plugin.php';
 wp_initial_constants();
+require_once __DIR__ . '/stubs/transients.php';
 $wp_plugin_paths = [];
 
-require dirname( __DIR__ ) . '/plugin.php';
+require dirname( __DIR__ ) . '/dashboard-changelog.php';
 
 // Define the options & load them into constants.
 $options = [
